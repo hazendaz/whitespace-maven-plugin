@@ -27,6 +27,7 @@ import org.apache.maven.plugin.logging.Log;
 import org.junit.jupiter.api.Test;
 import org.powermock.reflect.Whitebox;
 import org.w3c.dom.Document;
+import org.w3c.dom.Element;
 import org.w3c.dom.Node;
 
 /**
@@ -76,6 +77,39 @@ public class HelpMojoTest {
         assertDoesNotThrow(mojo::execute);
 
         verify(mockLog).info(contains("whitespace:verify"));
+    }
+
+    /**
+     * writeGoal includes goal and parameter deprecation messages and detailed descriptions.
+     *
+     * @throws Exception
+     *             if reflection or XML setup fails
+     */
+    @Test
+    void writeGoalWithDeprecatedGoalAndParameter() throws Exception {
+        HelpMojo mojo = new HelpMojo();
+        Log mockLog = mock(Log.class);
+        mojo.setLog(mockLog);
+        Whitebox.setInternalState(mojo, "detail", true);
+        Whitebox.setInternalState(mojo, "indentSize", 2);
+        Whitebox.setInternalState(mojo, "lineLength", 80);
+
+        Document doc = buildXml(
+                "<mojo><goal>legacy</goal><configuration><old default-value=\"x\">${old}</old></configuration>"
+                        + "<description>Goal details</description><deprecated>Use verify</deprecated><parameters>"
+                        + "<parameter><name>old</name><description>Old option details</description><required>true</required>"
+                        + "<deprecated>Use newOption</deprecated></parameter></parameters></mojo>");
+        StringBuilder output = new StringBuilder();
+
+        Method writeGoal = HelpMojo.class.getDeclaredMethod("writeGoal", StringBuilder.class, String.class,
+                Element.class);
+        writeGoal.setAccessible(true);
+        writeGoal.invoke(mojo, output, "whitespace", doc.getDocumentElement());
+
+        assertTrue(output.toString().contains("Deprecated. Use verify"));
+        assertTrue(output.toString().contains("Goal details"));
+        assertTrue(output.toString().contains("Deprecated. Use newOption"));
+        assertTrue(output.toString().contains("Required: Yes"));
     }
 
     /**
