@@ -24,6 +24,12 @@ public class TrimMojoTest {
     private TrimMojo mojo;
 
     /**
+     * Instantiates a new trim mojo test.
+     */
+    public TrimMojoTest() {
+    }
+
+    /**
      * Trim test will successfully trim files.
      *
      * @throws MojoExecutionException

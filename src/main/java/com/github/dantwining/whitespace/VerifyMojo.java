@@ -48,6 +48,12 @@ public class VerifyMojo extends AbstractMojo {
     @Parameter(property = "failOnReadError", defaultValue = "false")
     private boolean failOnReadError;
 
+    /**
+     * Instantiates a new verify mojo.
+     */
+    public VerifyMojo() {
+    }
+
     @Override
     public void execute() throws MojoExecutionException, MojoFailureException {
         boolean verify = true;

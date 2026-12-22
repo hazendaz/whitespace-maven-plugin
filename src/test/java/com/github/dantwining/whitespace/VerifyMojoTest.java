@@ -24,6 +24,12 @@ public class VerifyMojoTest {
     private VerifyMojo mojo;
 
     /**
+     * Instantiates a new verify mojo test.
+     */
+    public VerifyMojoTest() {
+    }
+
+    /**
      * Verify test will pass due to no trailing spaces.
      *
      * @throws MojoExecutionException

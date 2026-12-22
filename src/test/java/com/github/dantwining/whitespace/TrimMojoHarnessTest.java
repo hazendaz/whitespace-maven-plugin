@@ -26,6 +26,12 @@ import org.junit.jupiter.api.io.TempDir;
 class TrimMojoHarnessTest {
 
     /**
+     * Instantiates a new trim mojo harness test.
+     */
+    TrimMojoHarnessTest() {
+    }
+
+    /**
      * Harness test: trim mojo is correctly instantiated from POM configuration.
      *
      * @param mojo
