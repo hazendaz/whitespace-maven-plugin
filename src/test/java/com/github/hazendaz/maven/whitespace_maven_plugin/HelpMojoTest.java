@@ -86,6 +86,8 @@ public class HelpMojoTest {
      *             if reflection or XML setup fails
      */
     @Test
+    // HelpMojo.writeGoal requires a mutable StringBuilder argument.
+    @SuppressWarnings("UnnecessaryStringBuilder")
     void writeGoalWithDeprecatedGoalAndParameter() throws Exception {
         HelpMojo mojo = new HelpMojo();
         Log mockLog = mock(Log.class);
