@@ -1,5 +1,6 @@
 name: Coveralls
 
+on: [workflow_dispatch, push, pull_request]
 
 permissions: read-all
 
@@ -9,7 +10,7 @@ concurrency:
 
 jobs:
   coveralls:
-    if: github.repository_owner == 'hazendaz'
+    if: github.repository_owner == 'XXXX'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -19,7 +20,7 @@ jobs:
         with:
           cache: maven
           distribution: temurin
-          java-version: 25
+          java-version: 27
       - name: Run the build
         run: ./mvnw install --batch-mode --no-transfer-progress --quiet --show-version -Dlicense.skip=true
       - name: Report Coverage to Coveralls for Pull Requests
