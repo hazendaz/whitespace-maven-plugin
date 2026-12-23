@@ -37,7 +37,7 @@ To enable the plugin for every Maven compilation, add the following to your pom 
     <plugin>
         <groupId>com.github.hazendaz.maven</groupId>
         <artifactId>whitespace-maven-plugin</artifactId>
-        <version>1.6.0</version>
+        <version>1.7.0</version>
         <executions>
             <execution>
                 <phase>process-sources</phase>
@@ -59,7 +59,7 @@ To run a verification only, the setup is the same with ```verify``` mojo instead
 ## Requirements ##
 
 - Requires java 11 or better to run
-- Requires maven 3.6.3 or better to run
+- Requires maven 3.9.0 or better to run
 
 - Requires java 21 to build
 - Requires maven 3.9.16 to build
