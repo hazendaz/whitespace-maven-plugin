@@ -146,6 +146,7 @@ public class HelpMojoTest {
         getIndentLevel.setAccessible(true);
         int indent = (int) getIndentLevel.invoke(null, "\t\tvalue");
         assertTrue(indent >= 2);
+        assertEquals(2, getIndentLevel.invoke(null, "\t  \tvalue"));
     }
 
     /**
