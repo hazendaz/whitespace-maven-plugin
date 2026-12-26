@@ -162,6 +162,17 @@ class VerifyMojoHarnessTest {
         }
     }
 
+    /**
+     * Filters relative paths.
+     *
+     * @param mojo
+     *            the mojo
+     * @param tempDir
+     *            the temp dir
+     *
+     * @throws IOException
+     *             the io exception
+     */
     @Test
     @InjectMojo(goal = "verify", pom = "src/test/resources/verify/pom.xml")
     @MojoParameter(name = "extensions", value = "xml")
@@ -184,6 +195,17 @@ class VerifyMojoHarnessTest {
         assertEquals("other  ", Files.readString(other));
     }
 
+    /**
+     * Skips only generated sources when requested.
+     *
+     * @param mojo
+     *            the mojo
+     * @param tempDir
+     *            the temp dir
+     *
+     * @throws IOException
+     *             the io exception
+     */
     @Test
     @InjectMojo(goal = "verify", pom = "src/test/resources/verify/pom.xml")
     @MojoParameter(name = "extensions", value = "xml")

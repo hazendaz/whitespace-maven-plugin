@@ -61,6 +61,33 @@ public final class WhitespaceUtils {
                 null);
     }
 
+    /**
+     * Detect whitespace.
+     *
+     * @param verify
+     *            the verify
+     * @param searchBaseDirectory
+     *            the search base directory
+     * @param extensions
+     *            the extensions
+     * @param mavenLog
+     *            the maven log
+     * @param encoding
+     *            the encoding
+     * @param failOnReadError
+     *            the fail on read error
+     * @param includes
+     *            the includes
+     * @param excludes
+     *            the excludes
+     * @param excludedBuildDirectory
+     *            the excluded build directory
+     *
+     * @throws MojoExecutionException
+     *             the mojo execution exception
+     * @throws MojoFailureException
+     *             the mojo failure exception
+     */
     static void detectWhitespace(boolean verify, File searchBaseDirectory, String extensions, Log mavenLog,
             String encoding, boolean failOnReadError, String[] includes, String[] excludes, File excludedBuildDirectory)
             throws MojoExecutionException, MojoFailureException {

@@ -146,6 +146,17 @@ class TrimMojoHarnessTest {
         Files.writeString(dir.resolve(filename), "<root>trailing   \n</root>\n");
     }
 
+    /**
+     * Filters relative paths.
+     *
+     * @param mojo
+     *            the mojo
+     * @param tempDir
+     *            the temp dir
+     *
+     * @throws IOException
+     *             the io exception
+     */
     @Test
     @InjectMojo(goal = "trim", pom = "src/test/resources/trim/pom.xml")
     @MojoParameter(name = "extensions", value = "xml")
@@ -167,6 +178,19 @@ class TrimMojoHarnessTest {
         assertEquals("other  ", Files.readString(other));
     }
 
+    /**
+     * Trims generated sources by default.
+     *
+     * @param mojo
+     *            the mojo
+     * @param tempDir
+     *            the temp dir
+     *
+     * @throws IOException
+     *             the io exception
+     * @throws ReflectiveOperationException
+     *             the reflective operation exception
+     */
     @Test
     @InjectMojo(goal = "trim", pom = "src/test/resources/trim/pom.xml")
     @MojoParameter(name = "extensions", value = "xml")
