@@ -94,6 +94,7 @@ public class WhitespaceUtilsTest {
         WhitespaceUtils.detectWhitespace(false, tempDir.toFile(), "xml", mockLog, "UTF-8", false);
 
         assertEquals(content, Files.readString(cleanFile));
+        verify(mockLog).info("Files scanned: 1, files trimmed: 0");
     }
 
     /**
@@ -109,6 +110,7 @@ public class WhitespaceUtilsTest {
 
         WhitespaceUtils.detectWhitespace(false, tempDir.toFile(), "xml", mockLog, "UTF-8", false);
 
+        verify(mockLog).info("Files scanned: 1, files trimmed: 1");
         List<String> lines = Files.readAllLines(dirtyFile);
         assertEquals("<root>trailing", lines.get(0));
     }
@@ -172,6 +174,7 @@ public class WhitespaceUtilsTest {
         assertDoesNotThrow(
                 () -> WhitespaceUtils.detectWhitespace(false, tempDir.toFile(), "xml", mockLog, "UTF-8", false));
         verify(mockLog).warn(contains("Failed to read lines from"));
+        verify(mockLog).info("Files scanned: 0, files trimmed: 0");
     }
 
     /**
@@ -201,11 +204,13 @@ public class WhitespaceUtilsTest {
     void detectWhitespace_multipleExtensions() throws Exception {
         Path xmlFile = tempDir.resolve("file.xml");
         Path javaFile = tempDir.resolve("file.java");
+        Files.writeString(tempDir.resolve("ignored.txt"), "ignored   ");
         Files.write(xmlFile, "<root>trailing   \n</root>".getBytes(StandardCharsets.UTF_8));
         Files.write(javaFile, "public class Foo { }".getBytes(StandardCharsets.UTF_8));
 
         assertThrows(MojoFailureException.class,
                 () -> WhitespaceUtils.detectWhitespace(true, tempDir.toFile(), "xml,java", mockLog, "UTF-8", false));
+        verify(mockLog).info("Files scanned: 2, files with trailing whitespace: 1");
     }
 
     /**
@@ -245,6 +250,7 @@ public class WhitespaceUtilsTest {
         assertDoesNotThrow(
                 () -> WhitespaceUtils.detectWhitespace(true, tempDir.toFile(), "xml", mockLog, "UTF-8", false));
         verify(mockLog).warn(contains("Failed to read lines from"));
+        verify(mockLog).info("Files scanned: 1, files with trailing whitespace: 0");
     }
 
 }

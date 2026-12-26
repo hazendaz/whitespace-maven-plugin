@@ -65,6 +65,8 @@ public final class WhitespaceUtils {
         Collection<File> matchingFiles = FileUtils.listFiles(searchBaseDirectory, cleanExtensions.split(","), true);
 
         List<String> verifyFailed = new ArrayList<>();
+        int scanned = 0;
+        int trimmed = 0;
 
         for (File matchingFile : matchingFiles) {
             mavenLog.debug("Reading file: " + matchingFile.getAbsolutePath());
@@ -84,6 +86,7 @@ public final class WhitespaceUtils {
                 }
             }
 
+            scanned++;
             boolean isFileModified = false;
             List<String> trimmedLines = new ArrayList<>(lines.size());
             int lineNumber = 0;
@@ -115,6 +118,7 @@ public final class WhitespaceUtils {
                     try {
                         Files.write(matchingFile.toPath(), trimmedLines, Charset.forName(encoding),
                                 StandardOpenOption.TRUNCATE_EXISTING);
+                        trimmed++;
                     } catch (IOException e) {
                         throw new MojoExecutionException("Failed to write lines to " + matchingFile.getAbsolutePath(),
                                 e);
@@ -124,6 +128,8 @@ public final class WhitespaceUtils {
             }
         }
 
+        mavenLog.info("Files scanned: " + scanned + (verify ? ", files with trailing whitespace: " + verifyFailed.size()
+                : ", files trimmed: " + trimmed));
         if (!verifyFailed.isEmpty()) {
             throw new MojoFailureException("Trailing whitespace found in " + verifyFailed);
         }
