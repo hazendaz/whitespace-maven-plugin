@@ -8,6 +8,7 @@ import java.io.File;
 import java.io.IOException;
 import java.nio.charset.Charset;
 import java.nio.file.Files;
+import java.nio.file.Path;
 import java.nio.file.StandardOpenOption;
 import java.util.ArrayList;
 import java.util.Collection;
@@ -56,11 +57,12 @@ public final class WhitespaceUtils {
     public static void detectWhitespace(boolean verify, File searchBaseDirectory, String extensions, Log mavenLog,
             String encoding, boolean failOnReadError) throws MojoExecutionException, MojoFailureException {
 
-        detectWhitespace(verify, searchBaseDirectory, extensions, mavenLog, encoding, failOnReadError, null, null);
+        detectWhitespace(verify, searchBaseDirectory, extensions, mavenLog, encoding, failOnReadError, null, null,
+                null);
     }
 
     static void detectWhitespace(boolean verify, File searchBaseDirectory, String extensions, Log mavenLog,
-            String encoding, boolean failOnReadError, String[] includes, String[] excludes)
+            String encoding, boolean failOnReadError, String[] includes, String[] excludes, File excludedBuildDirectory)
             throws MojoExecutionException, MojoFailureException {
         if (!searchBaseDirectory.isDirectory()) {
             mavenLog.debug("Skipping non-existent directory: " + searchBaseDirectory.getAbsolutePath());
@@ -78,7 +80,16 @@ public final class WhitespaceUtils {
         int scanned = 0;
         int trimmed = 0;
 
+        Path build = excludedBuildDirectory == null ? null
+                : excludedBuildDirectory.toPath().toAbsolutePath().normalize();
         for (File matchingFile : matchingFiles) {
+            if (build != null) {
+                Path file = matchingFile.toPath().toAbsolutePath().normalize();
+                if (file.startsWith(build.resolve("generated-sources"))
+                        || file.startsWith(build.resolve("generated-test-sources"))) {
+                    continue;
+                }
+            }
             if (included != null || excluded != null) {
                 String path = searchBaseDirectory.toPath().relativize(matchingFile.toPath()).toString()
                         .replace(File.separatorChar, '/');

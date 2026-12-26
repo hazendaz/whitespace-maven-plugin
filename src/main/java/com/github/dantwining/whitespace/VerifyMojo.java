@@ -48,6 +48,14 @@ public class VerifyMojo extends AbstractMojo {
     @Parameter
     private String[] excludes;
 
+    /** Skip generated-sources and generated-test-sources under the Maven build directory. */
+    @Parameter(property = "excludeGeneratedSources", defaultValue = "false")
+    private boolean excludeGeneratedSources;
+
+    /** Maven build output directory. */
+    @Parameter(defaultValue = "${project.build.directory}", readonly = true)
+    private File buildDirectory;
+
     /**
      * The fail on read error.
      *
@@ -67,7 +75,7 @@ public class VerifyMojo extends AbstractMojo {
         boolean verify = true;
         Log mavenLog = getLog();
         WhitespaceUtils.detectWhitespace(verify, projectBasedir, extensions, mavenLog, encoding, failOnReadError,
-                includes, excludes);
+                includes, excludes, excludeGeneratedSources ? buildDirectory : null);
     }
 
 }

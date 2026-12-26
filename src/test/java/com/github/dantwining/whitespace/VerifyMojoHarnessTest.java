@@ -183,4 +183,25 @@ class VerifyMojoHarnessTest {
         assertEquals("outside  ", Files.readString(outside));
         assertEquals("other  ", Files.readString(other));
     }
+
+    @Test
+    @InjectMojo(goal = "verify", pom = "src/test/resources/verify/pom.xml")
+    @MojoParameter(name = "extensions", value = "xml")
+    @MojoParameter(name = "encoding", value = "UTF-8")
+    @MojoParameter(name = "excludeGeneratedSources", value = "true")
+    void skipsOnlyGeneratedSourcesWhenRequested(VerifyMojo mojo, @TempDir Path tempDir) throws IOException {
+        Path build = tempDir.resolve("custom-output");
+        Path main = Files.createDirectories(build.resolve("generated-sources/tool"));
+        Path tests = Files.createDirectories(build.resolve("generated-test-sources/tool"));
+        Path source = Files.writeString(main.resolve("main.xml"), "main  ");
+        Path test = Files.writeString(tests.resolve("test.xml"), "test  ");
+        setField(mojo, "projectBasedir", tempDir.toFile());
+        setField(mojo, "buildDirectory", build.toFile());
+        assertDoesNotThrow(mojo::execute);
+        assertEquals("main  ", Files.readString(source));
+        assertEquals("test  ", Files.readString(test));
+        Path other = Files.createDirectory(tempDir.resolve("generated-sources"));
+        Files.writeString(other.resolve("other.xml"), "other  ");
+        assertThrows(MojoFailureException.class, mojo::execute);
+    }
 }

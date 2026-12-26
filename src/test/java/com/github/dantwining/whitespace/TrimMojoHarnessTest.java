@@ -166,4 +166,24 @@ class TrimMojoHarnessTest {
         assertEquals("outside  ", Files.readString(outside));
         assertEquals("other  ", Files.readString(other));
     }
+
+    @Test
+    @InjectMojo(goal = "trim", pom = "src/test/resources/trim/pom.xml")
+    @MojoParameter(name = "extensions", value = "xml")
+    @MojoParameter(name = "encoding", value = "UTF-8")
+    void trimsGeneratedSourcesByDefault(TrimMojo mojo, @TempDir Path tempDir)
+            throws IOException, ReflectiveOperationException {
+        Path build = tempDir.resolve("custom-output");
+        Path main = Files.createDirectories(build.resolve("generated-sources/tool"));
+        Path tests = Files.createDirectories(build.resolve("generated-test-sources/tool"));
+        Path source = Files.writeString(main.resolve("main.xml"), "main  ");
+        Path test = Files.writeString(tests.resolve("test.xml"), "test  ");
+        setProjectBasedir(mojo, tempDir.toFile());
+        Field field = TrimMojo.class.getDeclaredField("buildDirectory");
+        field.setAccessible(true);
+        field.set(mojo, build.toFile());
+        assertDoesNotThrow(mojo::execute);
+        assertEquals("main" + System.lineSeparator(), Files.readString(source));
+        assertEquals("test" + System.lineSeparator(), Files.readString(test));
+    }
 }

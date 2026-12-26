@@ -58,6 +58,12 @@ To run a verification only, the setup is the same with ```verify``` mojo instead
 
 ### Filtering paths
 
+Both goals process generated files in the scan directory by default. Set
+`<excludeGeneratedSources>true</excludeGeneratedSources>` in the plugin configuration or pass
+`-DexcludeGeneratedSources=true` to skip `generated-sources` and `generated-test-sources` under
+`${project.build.directory}`. This is useful when scanning the whole project. The default scan
+directory (`src`) usually excludes Maven's build output already.
+
 Both `trim` and `verify` accept case-sensitive Ant-style patterns relative to `projectBasedir` (by default, `src`).
 Use `/` on all platforms. Files must match a configured extension and at least one include pattern.
 Omitting `includes` selects all paths. Any matching exclusion takes precedence.
