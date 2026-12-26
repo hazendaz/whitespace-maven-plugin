@@ -5,6 +5,7 @@
 package com.github.dantwining.whitespace;
 
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 
 import java.io.File;
@@ -145,4 +146,24 @@ class TrimMojoHarnessTest {
         Files.writeString(dir.resolve(filename), "<root>trailing   \n</root>\n");
     }
 
+    @Test
+    @InjectMojo(goal = "trim", pom = "src/test/resources/trim/pom.xml")
+    @MojoParameter(name = "extensions", value = "xml")
+    @MojoParameter(name = "encoding", value = "UTF-8")
+    @MojoParameter(name = "includes", value = "main/**")
+    @MojoParameter(name = "excludes", value = "**/generated/**")
+    void filtersRelativePaths(TrimMojo mojo, @TempDir Path tempDir) throws IOException {
+        Path main = Files.createDirectory(tempDir.resolve("main"));
+        Path generated = Files.createDirectory(main.resolve("generated"));
+        Path excluded = Files.writeString(generated.resolve("file.xml"), "excluded  ");
+        Path outside = Files.writeString(tempDir.resolve("file.xml"), "outside  ");
+        Path other = Files.writeString(main.resolve("file.txt"), "other  ");
+        setProjectBasedir(mojo, tempDir.toFile());
+        Path included = Files.writeString(main.resolve("file.xml"), "included  ");
+        assertDoesNotThrow(mojo::execute);
+        assertEquals("included" + System.lineSeparator(), Files.readString(included));
+        assertEquals("excluded  ", Files.readString(excluded));
+        assertEquals("outside  ", Files.readString(outside));
+        assertEquals("other  ", Files.readString(other));
+    }
 }

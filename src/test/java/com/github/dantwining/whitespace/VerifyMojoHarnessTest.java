@@ -5,6 +5,7 @@
 package com.github.dantwining.whitespace;
 
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
@@ -159,5 +160,27 @@ class VerifyMojoHarnessTest {
         } catch (ReflectiveOperationException exception) {
             throw new IllegalStateException("Unable to set field '" + name + "'", exception);
         }
+    }
+
+    @Test
+    @InjectMojo(goal = "verify", pom = "src/test/resources/verify/pom.xml")
+    @MojoParameter(name = "extensions", value = "xml")
+    @MojoParameter(name = "encoding", value = "UTF-8")
+    @MojoParameter(name = "includes", value = "main/**")
+    @MojoParameter(name = "excludes", value = "**/generated/**")
+    void filtersRelativePaths(VerifyMojo mojo, @TempDir Path tempDir) throws IOException {
+        Path main = Files.createDirectory(tempDir.resolve("main"));
+        Path generated = Files.createDirectory(main.resolve("generated"));
+        Path excluded = Files.writeString(generated.resolve("file.xml"), "excluded  ");
+        Path outside = Files.writeString(tempDir.resolve("file.xml"), "outside  ");
+        Path other = Files.writeString(main.resolve("file.txt"), "other  ");
+        setField(mojo, "projectBasedir", tempDir.toFile());
+        assertDoesNotThrow(mojo::execute);
+        Path included = Files.writeString(main.resolve("file.xml"), "included  ");
+        assertThrows(MojoFailureException.class, mojo::execute);
+        assertEquals("included  ", Files.readString(included));
+        assertEquals("excluded  ", Files.readString(excluded));
+        assertEquals("outside  ", Files.readString(outside));
+        assertEquals("other  ", Files.readString(other));
     }
 }

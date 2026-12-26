@@ -53,8 +53,28 @@ To run a verification only, the setup is the same with ```verify``` mojo instead
 ## Options
 
 - ```projectBasedir``` is defaulted to ${project.basedir}/src and can be overridden.  If 'src' is dropped and simply using basedir, do note that multi module build will effective run more than once against module files.
-- ```entensions``` A comma delimited list of files to format with default of "4gl,42m,c,cb,cfg,cpp,css,dat,groovy,h,html,ini,java,js,json,jsonp,jsp,jspx,jsx,ksh,kt,kts,md,mk,msg,pl,pm,properties,scala,scss,sh,sql,toml,ts,tsx,wadl,wsdl,xhtml,xml,xsd,yaml,yml".
+- ```extensions``` A comma delimited list of files to format with default of "4gl,42m,c,cb,cfg,cpp,css,dat,groovy,h,html,ini,java,js,json,jsonp,jsp,jspx,jsx,ksh,kt,kts,md,mk,msg,pl,pm,properties,scala,scss,sh,sql,toml,ts,tsx,wadl,wsdl,xhtml,xml,xsd,yaml,yml".
 - ```encoding``` The encoding to use for the project with default set as ```project.build.sourceEncoding```
+
+### Filtering paths
+
+Both `trim` and `verify` accept case-sensitive Ant-style patterns relative to `projectBasedir` (by default, `src`).
+Use `/` on all platforms. Files must match a configured extension and at least one include pattern.
+Omitting `includes` selects all paths. Any matching exclusion takes precedence.
+
+For example, to process only Java and XML files under `src/main` outside generated directories, use this plugin configuration.
+
+```xml
+<configuration>
+    <extensions>java,xml</extensions>
+    <includes>
+        <include>main/**</include>
+    </includes>
+    <excludes>
+        <exclude>**/generated/**</exclude>
+    </excludes>
+</configuration>
+```
 
 ## Requirements ##
 

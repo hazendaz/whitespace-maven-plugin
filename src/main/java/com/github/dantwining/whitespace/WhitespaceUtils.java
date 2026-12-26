@@ -18,6 +18,7 @@ import org.apache.commons.lang3.StringUtils;
 import org.apache.maven.plugin.MojoExecutionException;
 import org.apache.maven.plugin.MojoFailureException;
 import org.apache.maven.plugin.logging.Log;
+import org.codehaus.plexus.util.MatchPatterns;
 
 /**
  * The Class WhitespaceUtils.
@@ -55,6 +56,12 @@ public final class WhitespaceUtils {
     public static void detectWhitespace(boolean verify, File searchBaseDirectory, String extensions, Log mavenLog,
             String encoding, boolean failOnReadError) throws MojoExecutionException, MojoFailureException {
 
+        detectWhitespace(verify, searchBaseDirectory, extensions, mavenLog, encoding, failOnReadError, null, null);
+    }
+
+    static void detectWhitespace(boolean verify, File searchBaseDirectory, String extensions, Log mavenLog,
+            String encoding, boolean failOnReadError, String[] includes, String[] excludes)
+            throws MojoExecutionException, MojoFailureException {
         if (!searchBaseDirectory.isDirectory()) {
             mavenLog.debug("Skipping non-existent directory: " + searchBaseDirectory.getAbsolutePath());
             return;
@@ -64,11 +71,22 @@ public final class WhitespaceUtils {
 
         Collection<File> matchingFiles = FileUtils.listFiles(searchBaseDirectory, cleanExtensions.split(","), true);
 
+        MatchPatterns included = includes == null || includes.length == 0 ? null
+                : MatchPatterns.withSeparator("/", includes);
+        MatchPatterns excluded = excludes == null ? null : MatchPatterns.withSeparator("/", excludes);
         List<String> verifyFailed = new ArrayList<>();
         int scanned = 0;
         int trimmed = 0;
 
         for (File matchingFile : matchingFiles) {
+            if (included != null || excluded != null) {
+                String path = searchBaseDirectory.toPath().relativize(matchingFile.toPath()).toString()
+                        .replace(File.separatorChar, '/');
+                if ((included != null && !included.matches(path, true))
+                        || (excluded != null && excluded.matches(path, true))) {
+                    continue;
+                }
+            }
             mavenLog.debug("Reading file: " + matchingFile.getAbsolutePath());
 
             List<String> lines;

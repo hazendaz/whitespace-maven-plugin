@@ -42,6 +42,14 @@ public class TrimMojo extends AbstractMojo {
     @Parameter(defaultValue = Defaults.WHITESPACE_DEFAULT_EXTENSIONS)
     private String extensions;
 
+    /** Ant-style paths relative to projectBasedir to include among files matching the extensions. */
+    @Parameter
+    private String[] includes;
+
+    /** Ant-style paths relative to projectBasedir to exclude, overriding includes. */
+    @Parameter
+    private String[] excludes;
+
     /**
      * The fail on read error.
      *
@@ -74,7 +82,8 @@ public class TrimMojo extends AbstractMojo {
 
         boolean verify = false;
         Log mavenLog = getLog();
-        WhitespaceUtils.detectWhitespace(verify, projectBasedir, extensions, mavenLog, encoding, failOnReadError);
+        WhitespaceUtils.detectWhitespace(verify, projectBasedir, extensions, mavenLog, encoding, failOnReadError,
+                includes, excludes);
     }
 
 }
